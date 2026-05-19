@@ -1,0 +1,35 @@
+qid,question,context_excerpt,gold_answer,predicted_answer,em,f1,pattern_tag
+VH_QA_001,What was the final launch date after the delay notice?,"The satellite launch was originally planned for April 14, and the mission poster",April 23,April 23,1,1.0,temporal_revision_trap
+VH_QA_002,Which city was selected after the host vote was repeated?,"The first host vote selected Lisbon, but two ballots were invalidated after a co",Valencia,Valencia,1,1.0,temporal_revision_trap
+VH_QA_003,What price did the revised filing give for the basic plan?,"The company's May filing listed the basic plan at $11.99, matching the old custo",$9.49,$9.49,1,1.0,temporal_revision_trap
+VH_QA_004,Who became acting director after Patel withdrew?,The board first announced Meera Patel as acting director during the Monday meeti,Omar Nassar,Omar Nassar,1,1.0,temporal_revision_trap
+VH_QA_005,Which model number was used in the final safety bulletin?,The draft safety bulletin warned about model RX-410 after complaints from two re,RX-417,RX-417,1,1.0,temporal_revision_trap
+VH_QA_006,What amount did the amended budget assign to library repairs?,"The first budget table assigned $2.4 million to library repairs and $900,000 to ",$1.7 million,$1.7 million,1,1.0,temporal_revision_trap
+VH_QA_007,Which team led the project after the handoff in March?,"The robotics project was led by the hardware team through February, and their pr",autonomy team,autonomy team,1,1.0,temporal_revision_trap
+VH_QA_008,What was the approved route after the environmental review?,Transit planners recommended the river route in the first proposal because it wa,hill route,hill route,1,1.0,temporal_revision_trap
+VH_QA_009,Who was listed as lead reviewer in the corrected report?,Mira Fadel wrote the early briefing note and was quoted twice in the article as ,Noah Karim,Noah Karim,1,1.0,temporal_revision_trap
+VH_QA_010,Which organization issued the binding recall notice after the advisory?,The Consumer Safety Forum warned parents about the scooter batteries and drafted,National Product Authority,National Product Authority,1,1.0,temporal_revision_trap
+VH_QA_011,Which employee was exempt from the hiring freeze?,"The memo said the hiring freeze applied to analysts, designers, and support staf",Tariq Wells,Tariq Wells,1,1.0,negation_exception_trap
+VH_QA_012,Which department was not moved to the temporary office?,"During renovation, finance, enrollment, and advising were moved to the temporary",research department,research,0,0.6666666666666666,negation_exception_trap
+VH_QA_013,Which service remained available during the outage?,"The outage disabled account creation, password reset, and payment history for mo",invoice download,invoice download,1,1.0,negation_exception_trap
+VH_QA_014,Which product was not included in the discount ban?,"The discount ban covered phones, tablets, and gaming consoles during the launch ",wireless headphones,wireless headphones,1,1.0,negation_exception_trap
+VH_QA_015,Which visitor was allowed to enter without a badge?,"Security rules required all vendors, interns, and guests to show a badge at the ",Dr. Leila Mansour,Dr. Leila Mansour,1,1.0,negation_exception_trap
+VH_QA_016,Which dataset was excluded from the public release?,"The public release included the traffic dataset, the air-quality dataset, and th",crime dataset,The crime dataset,1,1.0,negation_exception_trap
+VH_QA_017,Which clinic did not join the weekend pilot?,"Three clinics joined the weekend pilot: East Gate, Riverbend, and North Hill. Th",Westport clinic,Westport,0,0.6666666666666666,negation_exception_trap
+VH_QA_018,Which feature was still disabled after the emergency patch?,"The emergency patch restored login, search, and file upload for enterprise users",Live chat,Live chat,1,1.0,negation_exception_trap
+VH_QA_019,Which course was not accepted for transfer credit?,"The registrar accepted Data Ethics, Linear Algebra, and Python Tools for transfe",Cloud Security,Cloud Security,1,1.0,negation_exception_trap
+VH_QA_020,Who is 'the engineer' who approved the thermal redesign?,"Nadia Brooks designed the battery casing, and Thomas Hale tested it under high h",Amira Chen,Amira Chen,1,1.0,alias_coreference_trap
+VH_QA_021,Which company does 'the supplier' refer to in the final invoice note?,"BrightFarm sold the sensors, and ClearPath installed them at the warehouse. The ",GreenVolt Systems,GreenVolt Systems,1,1.0,alias_coreference_trap
+VH_QA_022,Who did the report mean by 'the coordinator' in the closing paragraph?,"Lina Haddad scheduled the volunteer buses, while Omar Blake managed the food tab",Marwan Ellis,Marwan Ellis,1,1.0,alias_coreference_trap
+VH_QA_023,Which fund was called 'the reserve' in the audit note?,"The audit compared the emergency fund, the scholarship fund, and the equipment f",equipment fund,emergency fund,0,0.5,alias_coreference_trap
+VH_QA_024,Who was 'the finalist' mentioned after the second interview?,Ava Sloan and Marcus Reed both reached the first interview stage. After the seco,Noor Haddad,Noor Haddad,1,1.0,alias_coreference_trap
+VH_QA_025,Which office did 'the branch' refer to in the compliance email?,"The company operates a downtown office, an airport office, and a port office. Th",airport office,the airport office,1,1.0,alias_coreference_trap
+VH_QA_026,Who was described as 'the author' in the errata note?,"Jonas Bell drafted the introduction, and Clara Moss edited the appendix. The err",Ethan Park,Ethan Park,1,1.0,alias_coreference_trap
+VH_QA_027,Which device did the technician call 'the spare unit'?,"The technician inspected tablet A12, phone K8, and router M31 during the outage.",router M31,router M31,1,1.0,alias_coreference_trap
+VH_QA_028,Who was meant by 'the presenter' in the revised agenda?,The first agenda listed Omar Wells as the presenter and Nina Patel as moderator.,Liam Brook,Liam Brook,1,1.0,alias_coreference_trap
+VH_QA_029,Which school did the phrase 'the partner campus' identify?,"The agreement mentioned North Valley School, Cedar Hall, and Brookline Academy. ",Cedar Hall,North Valley School,0,0.0,alias_coreference_trap
+VH_QA_030,Who did the clause 'her deputy' refer to in the ethics summary?,"Director Maya Trent sent the first ethics memo, and analyst Rachel Kim collected",Elena Ortiz,Elena Ortiz,1,1.0,alias_coreference_trap
+VH_QA_031,Who launched the tutoring app?,Nora Patel launched the tutoring app during the student innovation fair. The app,Nora Patel,Nora Patel,1,1.0,control_easy
+VH_QA_032,Which museum hosted the robotics exhibit?,The City Science Museum hosted the robotics exhibit in June. Families could try ,City Science Museum,City Science Museum,1,1.0,control_easy
+VH_QA_033,What date did the workshop begin?,The workshop began on September 12 and ended three days later. Participants spen,September 12,September 12,1,1.0,control_easy
+VH_QA_034,Which company built the school dashboard?,Atlas Data built the school dashboard for the district. The dashboard shows atte,Atlas Data,Atlas Data,1,1.0,control_easy

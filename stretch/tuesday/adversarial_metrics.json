@@ -1,0 +1,28 @@
+{
+  "em": 0.8823529411764706,
+  "f1": 0.9362745098039216,
+  "n": 34,
+  "per_pattern": {
+    "temporal_revision_trap": {
+      "em": 1.0,
+      "f1": 1.0,
+      "n": 10
+    },
+    "negation_exception_trap": {
+      "em": 0.7777777777777778,
+      "f1": 0.9259259259259258,
+      "n": 9
+    },
+    "alias_coreference_trap": {
+      "em": 0.8181818181818182,
+      "f1": 0.8636363636363636,
+      "n": 11
+    },
+    "control_easy": {
+      "em": 1.0,
+      "f1": 1.0,
+      "n": 4
+    }
+  },
+  "model": "distilbert-base-cased-distilled-squad"
+}

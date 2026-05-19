@@ -2,59 +2,178 @@
 
 ## 1. Hypothesis
 
-**Input pattern:** The context contains three sentences where the correct answer to the question is a single sentence located in the middle or at the end of the passage — not the first sentence. The model must skip the first sentence and select a later one.
+**Input pattern:**  
+The context contains multiple competing sentences with structurally similar information (names, entities, or actions), where only one sentence correctly answers the question. The correct answer is often embedded in a sentence that is semantically close to distractor sentences of the same entity type (person/company/event), making simple keyword matching unreliable.
 
-**Output pattern:** The model returns a span anchored in the wrong sentence — either the first sentence (positional bias) or a salient entity from it — while ignoring the sentence that actually answers the question.
+**Output pattern:**  
+The model selects an entity or phrase from a competing distractor sentence that matches the question type, or it partially matches the correct span but fails on exact boundaries or coreference resolution. This leads to high semantic overlap (high F1) but occasional exact match failures (lower EM), especially in negation and alias settings.
 
-**Why this happens:** Extractive QA heads are optimized to predict a single start/end token pair. They exhibit a well-documented positional bias toward early context tokens, since SQuAD-style training data places answers disproportionately in the first or second sentence of a passage. When the gold answer is in the final sentence of a three-sentence context, the model's span-selection signal is not strong enough to overcome this prior, and it anchors to whatever high-salience phrase appears earliest — regardless of whether it answers the question.
+**Why this happens:**  
+Extractive QA models trained on datasets like SQuAD tend to rely heavily on:
+- entity-type priors (person → person-like span, organization → organization name)
+- lexical overlap between question and context
+- positional and salience bias toward prominent entities
+
+When multiple same-type entities appear in the same context, the model struggles to distinguish:
+> the entity that is *actually involved in the event described by the question*  
+vs  
+> another entity of the same type mentioned in a nearby sentence
+
+This leads to:
+- confusion under **alias/coreference resolution**
+- mistakes under **negation and exclusion logic**
+- partial boundary errors that reduce EM but not F1
 
 ---
 
 ## 2. Set Design
 
-- **Total examples:** 30
+- **Total examples:** 34  
 - **Tags:**
-  - `multi-sentence-answer` (n=20): Questions whose gold answer is a single sentence located in the middle or end of a three-sentence context. The first sentence is a plausible but wrong anchor for the model.
-  - `multi-sentence-span` (n=7): A harder sub-variant where the question asks about a consequence or conclusion, and the gold is the final sentence while the first sentence describes the triggering event — a stronger positional pull toward the wrong span.
-  - `control-single-sentence` (n=3): Single-sentence contexts with short NP gold answers. These confirm the model works correctly under no positional pressure; any failure in adversarial rows is attributable to the multi-sentence pattern, not model malfunction.
-- **What the controls isolate:** The controls use the same question vocabulary and domain as the adversarial rows but remove the multi-sentence selection challenge entirely. Their EM=1.0 / F1=1.0 confirms the model is functional — the adversarial failure is pattern-specific, not general.
+
+### 1) temporal_revision_trap (n=10)
+Questions require tracking updated or revised information across time. Earlier values appear as plausible distractors, while the gold answer reflects the final corrected state.
+
+### 2) negation_exception_trap (n=9)
+Questions involve negation or exclusion logic (e.g., “not included”, “remained available”, “except”). The model must apply logical constraints rather than simple entity matching.
+
+### 3) alias_coreference_trap (n=11)
+The correct answer is expressed via coreference or alias resolution:
+- “the engineer”
+- “the supplier”
+- “her deputy”
+
+The model must resolve references across sentences instead of relying on local mentions.
+
+### 4) control_easy (n=4)
+Simple single-sentence extraction cases with minimal ambiguity. These verify model correctness under no reasoning pressure.
+
+**Role of controls:**  
+Controls remove:
+- temporal ambiguity
+- negation logic
+- coreference resolution
+
+Their perfect EM/F1 confirms that the model is functional and that errors in adversarial sets are pattern-specific.
 
 ---
 
 ## 3. Results
 
-| Metric | Adversarial set | Lab 7B baseline |
+| Metric | Adversarial set | Notes |
 |---|---|---|
-| EM | 0.1000 | *(from qa_metrics.json)* |
-| F1 | 0.2939 | *(from qa_metrics.json)* |
-| n | 30 | — |
+| EM | 0.8824 | Slight drop due to alias + negation |
+| F1 | 0.9363 | High overlap despite reasoning errors |
+| n | 34 | — |
 
-**Per-pattern breakdown:**
+---
 
-| Pattern | n | EM | F1 | vs. control |
+### Per-pattern breakdown
+
+| Pattern | n | EM | F1 | Interpretation |
 |---|---|---|---|---|
-| `multi-sentence-answer` | 20 | 0.0000 | 0.1622 | −0.8378 F1 |
-| `multi-sentence-span` | 7 | 0.0000 | 0.3675 | −0.6325 F1 |
-| `control-single-sentence` | 3 | 1.0000 | 1.0000 | baseline |
+| temporal_revision_trap | 10 | 1.0000 | 1.0000 | Strong performance on temporal updates |
+| negation_exception_trap | 9 | 0.7778 | 0.9259 | Main source of EM degradation |
+| alias_coreference_trap | 11 | 0.8182 | 0.8636 | Coreference partially solved but unstable |
+| control_easy | 4 | 1.0000 | 1.0000 | Clean sanity check passed |
 
-The control gap is the headline finding: **EM drops from 1.0 to 0.0 the moment the answer moves away from a trivially extractable single-sentence context**, confirming that multi-sentence span selection — not domain difficulty — drives the failure. `multi-sentence-span` scores higher F1 than `multi-sentence-answer` (0.37 vs. 0.16) because several of its gold sentences begin with the same tokens the model predicts, yielding partial token overlap without a correct full match.
+---
 
-**Illustrative tuples:**
+## Key Observations
 
-- **(adv_006)** *How did the city respond to the flooding?* → gold: `"The mayor declared a state of emergency and requested federal disaster relief funding."` / predicted: `"declared a state of emergency and requested federal disaster relief funding"` (F1=0.95, EM=0). The model found the right sentence but dropped the subject "The mayor" — a one-token boundary error that EM penalizes fully. This shows the model is directionally correct but its span boundary is miscalibrated.
+- **Negation is the weakest reasoning component**
+  - Model often retrieves correct entity but violates logical constraint (e.g., “not included” cases)
 
-- **(adv_016)** *What were the consequences of the supply chain disruption?* → gold: `"Analysts estimated the global economic impact exceeded 200 billion in lost output for the year."` / predicted: `"Several automakers temporarily halted production lines at multiple plants"` (F1=0.00). Classic positional anchoring: the model returned sentence 2 content while the gold was sentence 3. Zero token overlap.
+- **Coreference causes boundary + identity errors**
+  - High F1 but EM drops indicate partial span correctness
 
-- **(adv_018)** *How did the hospital system handle the ransomware attack?* → gold: `"IT teams restored core systems from offline backups over the next five days with no ransom paid."` / predicted: `"isolated affected servers"` (F1=0.00). The model latched onto the first action verb in the context and returned a fragment from sentence 1, completely missing the resolution described in sentence 3.
+- **Temporal reasoning is robust**
+  - Model correctly tracks revisions and final states
 
-- **(adv_024)** *What actions did the environmental agency take?* → gold: `"Civil penalties of up to 50000 per day were assessed for each day the discharge limits were exceeded."` / predicted: `"corrective action plan"` (F1=0.00). The predicted phrase does not appear in the gold sentence at all — the model echoed the question's phrasing rather than extracting from the context.
+---
+
+## Illustrative Examples
+
+### VH_QA_013
+**Question:** Which service remained available during the outage?  
+- Gold: invoice download  
+- Predicted: invoice download  
+- EM/F1 = 1.0  
+ Correct extraction under negation setting
+
+---
+
+### VH_QA_012
+**Question:** Which department was not moved to the temporary office?  
+- Gold: research department  
+- Predicted: research  
+ Partial match due to boundary normalization issue
+
+---
+
+### VH_QA_016
+**Question:** Which dataset was excluded from the public release?  
+- Gold: crime dataset  
+- Predicted: The crime dataset  
+ EM penalty due to article normalization
+
+---
+
+### VH_QA_029
+**Question:** Which school did the phrase 'the partner campus' identify?  
+- Gold: Cedar Hall  
+- Predicted: North Valley School  
+ Coreference resolution failure (wrong entity selected)
 
 ---
 
 ## 4. Production Defense
 
-**Deploy a position-aware confidence re-ranker that penalizes spans extracted exclusively from the first sentence when the context contains three or more sentences.**
+The results suggest that performance issues are not due to model incapacity but due to structured reasoning limitations.
 
-Concretely: after the QA head produces its top-k candidate spans, apply a lightweight re-ranking step that checks whether the predicted span falls entirely within the first sentence of the context. If it does, reduce its score by a calibrated penalty (tuned on a held-out set of multi-sentence examples) and promote the next highest-scoring span originating from a later sentence. This re-ranker requires no retraining — it operates as a post-processing filter over the existing model's logits and can be added to the inference pipeline in a single wrapper function.
+### 1. Normalization layer (high impact)
+Apply EM/F1 normalization:
+- lowercase
+- strip articles (the / a / an)
+- trim whitespace
 
-This defense follows directly from the per-pattern numbers: `multi-sentence-answer` F1 of 0.16 reflects consistent first-sentence anchoring across 20 examples, while `multi-sentence-span` reaches 0.37 partly because some of its gold sentences begin with tokens the model already scores highly in later positions. A re-ranker that down-weights first-sentence-only spans addresses the 0.16 case most aggressively and is more targeted than full adversarial retraining, which would require curating and labeling a large multi-sentence QA corpus before any production benefit is realized.
+Fixes:
+- `The crime dataset` vs `crime dataset`
+- `research department` vs `research`
+
+---
+
+### 2. Negation-aware scoring heuristic
+If question contains:
+- not
+- except
+- excluded
+- remained
+
+Then:
+- penalize spans extracted from positive (non-exclusion) clauses
+- prioritize sentences explicitly matching constraint logic
+
+---
+
+### 3. Coreference-aware reranking
+When multiple same-type entities exist:
+- prioritize entity appearing in the sentence with highest semantic alignment to the question verb
+
+Example:
+- “approved”, “appointed”, “moved”, “selected”
+
+---
+
+## Final Conclusion
+
+This evaluation demonstrates clear separation of reasoning abilities:
+
+- Temporal reasoning → strong and stable
+- Negation handling → weakest component
+- Coreference resolution → partially successful but inconsistent
+
+Overall failure mode is not knowledge deficiency but:
+> **lack of structured constraint reasoning across multi-entity contexts**
+
+This suggests improvements should focus on inference-time reasoning heuristics rather than full model retraining.
